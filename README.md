@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Moses Francis: business site
 
-## Getting Started
+One scrolling page: live preview, services, work, booking form and contact. Built with Next.js (App Router) and TypeScript.
 
-First, run the development server:
+## Run it on your computer
+
+You need Node.js 20 or newer.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then paste your Resend key into .env.local
+npm run dev                  # open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without a key the site works, but the booking form says it can't send and offers the text and email buttons instead.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Before publishing, check everything with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm start                    # serves the built site on http://localhost:3000
+```
 
-## Learn More
+## Where to change things
 
-To learn more about Next.js, take a look at the following resources:
+| What | Where |
+| --- | --- |
+| Name, phone, email, portfolio, photo, facts, projects | `site.config.ts` |
+| Colour combination (`blue`, `sage`, `plum`, `gold`) | `color` in `site.config.ts` |
+| Available call days and times (in America/Chicago) | `availability` in `site.config.ts` |
+| Project timings, call length, price wording | `timings` and `offer` in `site.config.ts` |
+| Hide the "sample" notes once figures are final | `samples` in `site.config.ts` |
+| Barber client screenshot | `showClientScreenshot` in `site.config.ts` (see below) |
+| How booking emails are sent | `lib/booking.ts` (the only file that knows) |
+| Preview wording and drawings | `lib/catalog.ts` |
+| Styles | `app/globals.css` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Showing the barber screenshot
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The screenshot shows the client's name, so it is kept in `private/` (ignored by git, never published). When the client agrees:
 
-## Deploy on Vercel
+1. Move `private/barber-app.jpg` to `public/work/barber-app.jpg`.
+2. Set `showClientScreenshot` to `true` in `site.config.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The note under "My work" updates on its own.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Adding a Green Lawn screenshot
+
+Put the image in `public/work/`, then set the project's `screenshot` in `site.config.ts`, e.g. `{ src: "/work/green-lawn.jpg", width: 1280, height: 720 }`.
+
+## Booking emails (Resend)
+
+The form posts to `/api/booking`. The server re-checks every field and the chosen time, then emails you through [Resend](https://resend.com). Spam protection: a hidden trap field, a minimum time between choosing a slot and sending, and a limit of 5 requests per connection every 10 minutes.
+
+Set up:
+
+1. Create a free account at https://resend.com **with mosesfrancis783@gmail.com**. Until you verify your own domain, Resend's test sender can only deliver to the email the account belongs to.
+2. In Resend, go to **API Keys**, choose **Create API Key**, permission **Sending access**, and copy the key (it starts with `re_`).
+3. Put it in `.env.local` as `RESEND_API_KEY=re_...`, and on your host as an environment variable with the same name.
+4. Optional, later: verify a domain in Resend and set `BOOKING_FROM_EMAIL`.
+
+Never commit `.env.local`; `.gitignore` already excludes it.
+
+## Hosting
+
+The booking form needs server code, so use a host that runs Next.js (Vercel, Netlify, Render, a Node server, etc.), not a static-only host. Set `RESEND_API_KEY` (and optionally `SITE_URL`) in the host's environment settings.
+
+The `prototype/` folder is the design reference. It is ignored by git and not part of the built site.
